@@ -101,7 +101,14 @@ class TrendBot:
                 if sig_off:
                     held = state.positions.get(s)
                     if held is not None and held.qty > 0:
-                        qty = held.qty // self.sell_left[s]
+                        # Last tranche clears the whole remainder: integer
+                        # division over the tranches would otherwise leave
+                        # a dust position that the flatten at the end must
+                        # then sell at the final close.
+                        if self.sell_left[s] == 1:
+                            qty = held.qty
+                        else:
+                            qty = held.qty // self.sell_left[s]
                         if qty > 0:
                             orders.append({
                                 "side": "sell",
